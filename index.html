@@ -286,10 +286,10 @@
       border-radius: 5px;
     }
 
-    .tag-article     { background: #eff6ff; color: #2563eb; }
-    .tag-idea        { background: #ede9fe; color: #6d28d9; }
-    .tag-inspiration { background: #fff7ed; color: #c2410c; }
-    .tag-learning    { background: #ecfdf5; color: #047857; }
+    .tag-article  { background: #eff6ff; color: #2563eb; }
+    .tag-social   { background: #fdf2f8; color: #be185d; }
+    .tag-note     { background: #fffbeb; color: #b45309; }
+    .tag-idea     { background: #ede9fe; color: #6d28d9; }
 
     .card-more {
       color: #d1d5db;
@@ -497,7 +497,57 @@
 
     .modal-close:hover { background: var(--border); color: var(--ink); }
 
-    .form-group { margin-bottom: 18px; }
+    /* ─── CATEGORY TABS ───────────────────────────────────────── */
+
+    .cat-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 22px;
+    }
+
+    .cat-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      padding: 10px 6px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: var(--white);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      font-family: inherit;
+    }
+
+    .cat-tab:hover:not(.selected) {
+      border-color: #d1d5db;
+      background: var(--surface);
+    }
+
+    .cat-tab.selected {
+      border-color: var(--indigo);
+      background: var(--indigo-light);
+    }
+
+    .cat-tab-icon {
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .cat-tab-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .cat-tab.selected .cat-tab-label { color: var(--indigo); }
+
+    /* ─── FORM ────────────────────────────────────────────────── */
+
+    .form-group { margin-bottom: 16px; }
 
     .form-label {
       display: block;
@@ -519,8 +569,7 @@
     }
 
     .form-input,
-    .form-textarea,
-    .form-select {
+    .form-textarea {
       width: 100%;
       border: 1px solid var(--border);
       border-radius: 9px;
@@ -531,15 +580,13 @@
       background: var(--white);
       outline: none;
       transition: border-color 0.15s, box-shadow 0.15s;
-      appearance: none;
     }
 
     .form-input::placeholder,
     .form-textarea::placeholder { color: #c4c9d4; }
 
     .form-input:focus,
-    .form-textarea:focus,
-    .form-select:focus {
+    .form-textarea:focus {
       border-color: var(--indigo);
       box-shadow: 0 0 0 3px var(--indigo-light);
     }
@@ -550,26 +597,58 @@
       line-height: 1.6;
     }
 
-    .select-wrap { position: relative; }
+    .form-group.hidden { display: none; }
 
-    .select-wrap::after {
-      content: '';
-      position: absolute;
-      right: 14px;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 0;
-      height: 0;
-      border-left: 4px solid transparent;
-      border-right: 4px solid transparent;
-      border-top: 5px solid var(--muted);
-      pointer-events: none;
+    /* ─── NOTE TOOLS ──────────────────────────────────────────── */
+
+    .note-tools {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
     }
+
+    .note-tool-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--white);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+
+    .note-tool-btn:hover {
+      border-color: #d1d5db;
+      color: var(--ink);
+      background: var(--surface);
+    }
+
+    .note-tool-btn.recording {
+      border-color: #ef4444;
+      color: #ef4444;
+      background: #fff5f5;
+      animation: pulse-border 1.2s ease-in-out infinite;
+    }
+
+    @keyframes pulse-border {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.25); }
+      50%       { box-shadow: 0 0 0 4px rgba(239,68,68,0.1); }
+    }
+
+    .file-input-hidden { display: none; }
+
+    /* ─── FORM ACTIONS ────────────────────────────────────────── */
 
     .form-actions {
       display: flex;
       gap: 10px;
-      margin-top: 26px;
+      margin-top: 24px;
     }
 
     .btn-cancel {
@@ -649,6 +728,7 @@
       .stat { padding: 16px 20px; flex: 1; }
       .grid { grid-template-columns: 1fr; }
       .modal { padding: 24px; }
+      .cat-tabs { grid-template-columns: repeat(2, 1fr); }
     }
   </style>
 </head>
@@ -672,7 +752,7 @@
     <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
       <path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
     </svg>
-    Add Idea
+    Capture
   </button>
 </nav>
 
@@ -688,7 +768,7 @@
   <div class="stats-row">
     <div class="stat">
       <span class="stat-n loading" id="stat-total">—</span>
-      <span class="stat-l">Ideas saved</span>
+      <span class="stat-l">Saved</span>
     </div>
     <div class="stat">
       <span class="stat-n loading" id="stat-topics">—</span>
@@ -704,11 +784,11 @@
 <!-- ─── FILTERS ───────────────────────────────────────────────────── -->
 <div class="filters-wrap">
   <div class="filters">
-    <button class="filter active">All</button>
-    <button class="filter">Articles</button>
-    <button class="filter">Ideas</button>
-    <button class="filter">Inspiration</button>
-    <button class="filter">Learning</button>
+    <button class="filter active" data-filter="All">All</button>
+    <button class="filter" data-filter="Article">Articles</button>
+    <button class="filter" data-filter="Social Post">Social Posts</button>
+    <button class="filter" data-filter="Note">Notes</button>
+    <button class="filter" data-filter="Idea">Ideas</button>
   </div>
 </div>
 
@@ -732,13 +812,13 @@
         <path d="M12 2L13.5 8.5L20 10L13.5 11.5L12 18L10.5 11.5L4 10L10.5 8.5L12 2Z" stroke="#9ca3af" stroke-width="1.5" stroke-linejoin="round"/>
       </svg>
     </div>
-    <div class="empty-title">No ideas yet</div>
-    <div class="empty-desc">Capture your first thought, article,<br>or spark of inspiration.</div>
+    <div class="empty-title">Nothing here yet</div>
+    <div class="empty-desc">Capture an article, social post, note,<br>or idea to get started.</div>
     <button class="btn-empty" id="btn-empty-add">
       <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
         <path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
       </svg>
-      Add your first idea
+      Capture something
     </button>
   </div>
 </div>
@@ -747,7 +827,7 @@
 <div class="modal-overlay" id="modal-overlay">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="modal-header">
-      <span class="modal-title" id="modal-title">New Idea</span>
+      <span class="modal-title" id="modal-title">Capture</span>
       <button class="modal-close" id="btn-modal-close" aria-label="Close">
         <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
           <path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
@@ -755,21 +835,44 @@
       </button>
     </div>
 
+    <!-- Category picker -->
+    <div class="cat-tabs" id="cat-tabs">
+      <button type="button" class="cat-tab selected" data-cat="Article">
+        <span class="cat-tab-icon">📰</span>
+        <span class="cat-tab-label">Article</span>
+      </button>
+      <button type="button" class="cat-tab" data-cat="Social Post">
+        <span class="cat-tab-icon">📱</span>
+        <span class="cat-tab-label">Social Post</span>
+      </button>
+      <button type="button" class="cat-tab" data-cat="Note">
+        <span class="cat-tab-icon">📝</span>
+        <span class="cat-tab-label">Note</span>
+      </button>
+      <button type="button" class="cat-tab" data-cat="Idea">
+        <span class="cat-tab-icon">💡</span>
+        <span class="cat-tab-label">Idea</span>
+      </button>
+    </div>
+
     <form id="capture-form" novalidate>
+
+      <!-- Title -->
       <div class="form-group">
         <label class="form-label" for="field-title">Title <span>required</span></label>
         <input
           id="field-title"
           class="form-input"
           type="text"
-          placeholder="What's the idea or article about?"
+          placeholder="Give it a name…"
           autocomplete="off"
           required
         />
       </div>
 
-      <div class="form-group">
-        <label class="form-label" for="field-url">URL <span>optional</span></label>
+      <!-- URL (Article / Social Post only) -->
+      <div class="form-group" id="group-url">
+        <label class="form-label" for="field-url">URL <span id="url-hint">required</span></label>
         <input
           id="field-url"
           class="form-input"
@@ -779,30 +882,38 @@
         />
       </div>
 
+      <!-- Notes -->
       <div class="form-group">
         <label class="form-label" for="field-notes">Notes <span>optional</span></label>
         <textarea
           id="field-notes"
           class="form-textarea"
-          placeholder="What stood out? Why does this matter to you?"
+          placeholder="What stood out? Why does this matter?"
         ></textarea>
-      </div>
 
-      <div class="form-group">
-        <label class="form-label" for="field-category">Category</label>
-        <div class="select-wrap">
-          <select id="field-category" class="form-select">
-            <option value="Ideas">Ideas</option>
-            <option value="Articles">Articles</option>
-            <option value="Inspiration">Inspiration</option>
-            <option value="Learning">Learning</option>
-          </select>
+        <!-- Voice + file tools (Note only) -->
+        <div class="note-tools" id="note-tools" style="display:none">
+          <button type="button" class="note-tool-btn" id="btn-voice">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+              <rect x="4" y="1" width="4" height="6" rx="2" stroke="currentColor" stroke-width="1.1"/>
+              <path d="M2 6c0 2.2 1.8 4 4 4s4-1.8 4-4" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/>
+              <line x1="6" y1="10" x2="6" y2="11.5" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/>
+            </svg>
+            Record voice
+          </button>
+          <label class="note-tool-btn" for="file-upload">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+              <path d="M2 10h8M6 1v7M3.5 3.5L6 1l2.5 2.5" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Upload file
+            <input type="file" id="file-upload" class="file-input-hidden" accept=".txt,.md"/>
+          </label>
         </div>
       </div>
 
       <div class="form-actions">
         <button type="button" class="btn-cancel" id="btn-cancel">Cancel</button>
-        <button type="submit" class="btn-submit" id="btn-submit">Save Idea</button>
+        <button type="submit" class="btn-submit" id="btn-submit">Save</button>
       </div>
     </form>
   </div>
@@ -823,6 +934,9 @@
   // ─── STATE ─────────────────────────────────────────────────────────
   let allCaptures  = [];
   let activeFilter = 'All';
+  let activeCategory = 'Article';
+  let recognition  = null;
+  let isRecording  = false;
 
   // ─── DOM REFS ──────────────────────────────────────────────────────
   const grid       = document.getElementById('card-grid');
@@ -835,11 +949,16 @@
   const form       = document.getElementById('capture-form');
   const btnSubmit  = document.getElementById('btn-submit');
   const toast      = document.getElementById('toast');
+  const groupUrl   = document.getElementById('group-url');
+  const noteTools  = document.getElementById('note-tools');
+  const btnVoice   = document.getElementById('btn-voice');
+  const notesEl    = document.getElementById('field-notes');
 
   // ─── INIT ──────────────────────────────────────────────────────────
   document.addEventListener('DOMContentLoaded', () => {
     loadCaptures();
     bindListeners();
+    updateModalForCategory('Article');
   });
 
   // ─── DATA ──────────────────────────────────────────────────────────
@@ -901,13 +1020,15 @@
 
   // ─── CARD HTML ─────────────────────────────────────────────────────
   const TAG_CLASS = {
-    Ideas: 'tag-idea', Articles: 'tag-article',
-    Inspiration: 'tag-inspiration', Learning: 'tag-learning',
+    'Article':    'tag-article',
+    'Social Post':'tag-social',
+    'Note':       'tag-note',
+    'Idea':       'tag-idea',
   };
 
   function cardHTML(c) {
     const tagCls = TAG_CLASS[c.category] || 'tag-idea';
-    const src    = detectSource(c.url);
+    const src    = detectSource(c.url, c.category);
     const date   = new Date(c.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
     const urlAttr = c.url ? ` data-url="${esc(c.url)}"` : '';
 
@@ -959,12 +1080,16 @@
     </svg>`,
   };
 
-  function detectSource(url) {
-    if (!url) return { name: 'Note',      cls: 'src-note',      icon: ICONS.note };
+  function detectSource(url, category) {
+    if (!url) {
+      return category === 'Note'
+        ? { name: 'Note',  cls: 'src-note', icon: ICONS.note }
+        : { name: 'Note',  cls: 'src-note', icon: ICONS.note };
+    }
     const u = url.toLowerCase();
-    if (u.includes('linkedin.com'))                      return { name: 'LinkedIn',  cls: 'src-linkedin',  icon: ICONS.linkedin };
-    if (u.includes('instagram.com'))                     return { name: 'Instagram', cls: 'src-instagram', icon: ICONS.instagram };
-    if (u.includes('twitter.com') || u.includes('x.com')) return { name: 'Twitter',   cls: 'src-twitter',   icon: ICONS.web };
+    if (u.includes('linkedin.com'))                        return { name: 'LinkedIn',  cls: 'src-linkedin',  icon: ICONS.linkedin };
+    if (u.includes('instagram.com'))                       return { name: 'Instagram', cls: 'src-instagram', icon: ICONS.instagram };
+    if (u.includes('twitter.com') || u.includes('x.com')) return { name: 'X',         cls: 'src-twitter',   icon: ICONS.web };
     if (u.includes('youtube.com') || u.includes('youtu.be')) return { name: 'YouTube', cls: 'src-youtube',  icon: ICONS.web };
     return { name: 'Web', cls: 'src-web', icon: ICONS.web };
   }
@@ -978,10 +1103,129 @@
 
   function closeModal() {
     overlay.classList.remove('open');
+    stopRecording();
     form.reset();
     btnSubmit.disabled    = false;
-    btnSubmit.textContent = 'Save Idea';
+    btnSubmit.textContent = 'Save';
     document.body.style.overflow = '';
+    // Reset to Article tab
+    setActiveCategory('Article');
+  }
+
+  // ─── CATEGORY SWITCHING ─────────────────────────────────────────────
+  function setActiveCategory(cat) {
+    activeCategory = cat;
+    document.querySelectorAll('.cat-tab').forEach(t => {
+      t.classList.toggle('selected', t.dataset.cat === cat);
+    });
+    updateModalForCategory(cat);
+  }
+
+  function updateModalForCategory(cat) {
+    const needsUrl = cat === 'Article' || cat === 'Social Post';
+    groupUrl.classList.toggle('hidden', !needsUrl);
+    noteTools.style.display = cat === 'Note' ? 'flex' : 'none';
+
+    // Update placeholder
+    const titleEl = document.getElementById('field-title');
+    const placeholders = {
+      'Article':     'Article title…',
+      'Social Post': 'What was the post about?',
+      'Note':        'Talk, session, or meeting title…',
+      'Idea':        'What's the idea?',
+    };
+    titleEl.placeholder = placeholders[cat] || 'Give it a name…';
+
+    const notesPlaceholders = {
+      'Article':     'Key takeaways or why this matters…',
+      'Social Post': 'What resonated with you?',
+      'Note':        'Your notes, takeaways, or paste transcribed text here…',
+      'Idea':        'Describe the idea…',
+    };
+    notesEl.placeholder = notesPlaceholders[cat] || 'Notes…';
+  }
+
+  // ─── VOICE RECORDING ───────────────────────────────────────────────
+  function toggleRecording() {
+    if (isRecording) {
+      stopRecording();
+    } else {
+      startRecording();
+    }
+  }
+
+  function startRecording() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      showToast('Voice recording not supported in this browser.', true);
+      return;
+    }
+
+    recognition = new SR();
+    recognition.continuous     = true;
+    recognition.interimResults = false;
+    recognition.lang           = 'en-US';
+
+    recognition.onresult = e => {
+      const transcript = Array.from(e.results)
+        .map(r => r[0].transcript)
+        .join(' ');
+      const current = notesEl.value.trim();
+      notesEl.value = current ? current + ' ' + transcript : transcript;
+    };
+
+    recognition.onerror = err => {
+      console.error('[Voice]', err);
+      showToast('Voice error: ' + err.error, true);
+      stopRecording();
+    };
+
+    recognition.onend = () => {
+      if (isRecording) recognition.start(); // keep going until stopped
+    };
+
+    recognition.start();
+    isRecording = true;
+    btnVoice.classList.add('recording');
+    btnVoice.innerHTML = `
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+        <rect x="2" y="2" width="8" height="8" rx="1.5" fill="currentColor"/>
+      </svg>
+      Stop recording`;
+  }
+
+  function stopRecording() {
+    if (recognition) {
+      recognition.onend = null;
+      recognition.stop();
+      recognition = null;
+    }
+    isRecording = false;
+    btnVoice.classList.remove('recording');
+    btnVoice.innerHTML = `
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+        <rect x="4" y="1" width="4" height="6" rx="2" stroke="currentColor" stroke-width="1.1"/>
+        <path d="M2 6c0 2.2 1.8 4 4 4s4-1.8 4-4" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/>
+        <line x1="6" y1="10" x2="6" y2="11.5" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/>
+      </svg>
+      Record voice`;
+  }
+
+  // ─── FILE UPLOAD ────────────────────────────────────────────────────
+  function handleFileUpload(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const content = ev.target.result;
+      const current = notesEl.value.trim();
+      notesEl.value = current ? current + '\n\n' + content : content;
+      showToast(`Loaded "${file.name}"`);
+    };
+    reader.onerror = () => showToast('Could not read file.', true);
+    reader.readAsText(file);
+    e.target.value = ''; // reset so same file can be re-uploaded
   }
 
   // ─── SUBMIT ────────────────────────────────────────────────────────
@@ -990,16 +1234,24 @@
 
     const title    = document.getElementById('field-title').value.trim();
     const url      = document.getElementById('field-url').value.trim()   || null;
-    const notes    = document.getElementById('field-notes').value.trim() || null;
-    const category = document.getElementById('field-category').value;
+    const notes    = notesEl.value.trim() || null;
+    const category = activeCategory;
 
     if (!title) {
       document.getElementById('field-title').focus();
       return;
     }
 
+    const needsUrl = category === 'Article' || category === 'Social Post';
+    if (needsUrl && !url) {
+      document.getElementById('field-url').focus();
+      showToast('A URL is required for ' + category + 's.', true);
+      return;
+    }
+
     btnSubmit.disabled    = true;
     btnSubmit.textContent = 'Saving…';
+    stopRecording();
 
     const { data, error } = await db
       .from('captures')
@@ -1009,17 +1261,16 @@
 
     if (error) {
       console.error('[Mind Vault] Insert error:', error);
-      const msg = error.message || 'Save failed.';
-      showToast(msg, true);
+      showToast(error.message || 'Save failed.', true);
       btnSubmit.disabled    = false;
-      btnSubmit.textContent = 'Save Idea';
+      btnSubmit.textContent = 'Save';
       return;
     }
 
     allCaptures.unshift(data);
     renderAll();
     closeModal();
-    showToast('Idea saved.');
+    showToast('Saved to Mind Vault.');
   }
 
   // ─── LISTENERS ─────────────────────────────────────────────────────
@@ -1034,6 +1285,17 @@
 
     form.addEventListener('submit', handleSubmit);
 
+    // Category tabs
+    document.querySelectorAll('.cat-tab').forEach(tab => {
+      tab.addEventListener('click', () => setActiveCategory(tab.dataset.cat));
+    });
+
+    // Voice
+    btnVoice.addEventListener('click', toggleRecording);
+
+    // File upload
+    document.getElementById('file-upload').addEventListener('change', handleFileUpload);
+
     // Open URL on card click
     grid.addEventListener('click', e => {
       const card = e.target.closest('.card[data-url]');
@@ -1045,7 +1307,7 @@
       btn.addEventListener('click', () => {
         document.querySelectorAll('.filter').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
-        activeFilter = btn.textContent.trim();
+        activeFilter = btn.dataset.filter;
         renderAll();
       });
     });
