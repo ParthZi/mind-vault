@@ -291,15 +291,59 @@
     .tag-note     { background: #fffbeb; color: #b45309; }
     .tag-idea     { background: #ede9fe; color: #6d28d9; }
 
+    .card-menu-wrap { position: relative; }
+
     .card-more {
+      background: none;
+      border: none;
       color: #d1d5db;
       font-size: 15px;
       line-height: 1;
       letter-spacing: 0.1em;
-      transition: color 0.15s;
+      cursor: pointer;
+      padding: 2px 4px;
+      border-radius: 4px;
+      transition: color 0.15s, background 0.15s;
     }
 
     .card:hover .card-more { color: #9ca3af; }
+    .card-more:hover { background: var(--surface); color: var(--ink); }
+
+    .card-dropdown {
+      display: none;
+      position: absolute;
+      top: calc(100% + 4px);
+      right: 0;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      padding: 4px;
+      min-width: 120px;
+      z-index: 50;
+    }
+
+    .card-dropdown.open { display: block; }
+
+    .card-dd-item {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 8px 11px;
+      border: none;
+      background: none;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+
+    .card-dd-item:hover { background: var(--surface); }
+    .card-dd-delete { color: #dc2626; }
+    .card-dd-delete:hover { background: #fff5f5; }
 
     .card-title {
       font-size: 14.5px;
@@ -935,6 +979,7 @@
   let allCaptures  = [];
   let activeFilter = 'All';
   let activeCategory = 'Article';
+  let editingId    = null;
   let recognition  = null;
   let isRecording  = false;
 
@@ -1030,12 +1075,22 @@
     const tagCls = TAG_CLASS[c.category] || 'tag-idea';
     const src    = detectSource(c.url, c.category);
     const date   = new Date(c.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-    const urlAttr = c.url ? ` data-url="${esc(c.url)}"` : '';
 
-    return `<div class="card"${urlAttr}>
+    return `<div class="card"
+      data-id="${escAttr(c.id)}"
+      data-title="${escAttr(c.title)}"
+      data-url="${escAttr(c.url)}"
+      data-notes="${escAttr(c.notes)}"
+      data-category="${escAttr(c.category)}">
       <div class="card-top">
         <span class="tag ${tagCls}">${esc(c.category)}</span>
-        <span class="card-more">···</span>
+        <div class="card-menu-wrap">
+          <button class="card-more" data-action="menu">···</button>
+          <div class="card-dropdown">
+            <button class="card-dd-item" data-action="edit">Edit</button>
+            <button class="card-dd-item card-dd-delete" data-action="delete">Delete</button>
+          </div>
+        </div>
       </div>
       <div class="card-title">${esc(c.title)}</div>
       ${c.notes ? `<div class="card-summary">${esc(c.notes)}</div>` : ''}
@@ -1095,7 +1150,23 @@
   }
 
   // ─── MODAL ─────────────────────────────────────────────────────────
-  function openModal() {
+  function openModal(cardData = null) {
+    editingId = cardData ? cardData.id : null;
+    const titleEl = document.getElementById('modal-title');
+
+    if (cardData) {
+      titleEl.textContent = 'Edit';
+      btnSubmit.textContent = 'Update';
+      setActiveCategory(cardData.category);
+      document.getElementById('field-title').value = cardData.title || '';
+      document.getElementById('field-url').value   = cardData.url   || '';
+      notesEl.value = cardData.notes || '';
+    } else {
+      titleEl.textContent = 'Capture';
+      btnSubmit.textContent = 'Save';
+      setActiveCategory('Article');
+    }
+
     overlay.classList.add('open');
     document.getElementById('field-title').focus();
     document.body.style.overflow = 'hidden';
@@ -1105,10 +1176,10 @@
     overlay.classList.remove('open');
     stopRecording();
     form.reset();
+    editingId             = null;
     btnSubmit.disabled    = false;
     btnSubmit.textContent = 'Save';
     document.body.style.overflow = '';
-    // Reset to Article tab
     setActiveCategory('Article');
   }
 
@@ -1250,27 +1321,50 @@
     }
 
     btnSubmit.disabled    = true;
-    btnSubmit.textContent = 'Saving…';
+    btnSubmit.textContent = editingId ? 'Updating…' : 'Saving…';
     stopRecording();
 
-    const { data, error } = await db
-      .from('captures')
-      .insert([{ title, url, notes, category }])
-      .select()
-      .single();
+    if (editingId) {
+      const { data, error } = await db
+        .from('captures')
+        .update({ title, url, notes, category })
+        .eq('id', editingId)
+        .select()
+        .single();
 
-    if (error) {
-      console.error('[Mind Vault] Insert error:', error);
-      showToast(error.message || 'Save failed.', true);
-      btnSubmit.disabled    = false;
-      btnSubmit.textContent = 'Save';
-      return;
+      if (error) {
+        console.error('[Mind Vault] Update error:', error);
+        showToast(error.message || 'Update failed.', true);
+        btnSubmit.disabled    = false;
+        btnSubmit.textContent = 'Update';
+        return;
+      }
+
+      const idx = allCaptures.findIndex(c => c.id === editingId);
+      if (idx !== -1) allCaptures[idx] = data;
+      renderAll();
+      closeModal();
+      showToast('Updated.');
+    } else {
+      const { data, error } = await db
+        .from('captures')
+        .insert([{ title, url, notes, category }])
+        .select()
+        .single();
+
+      if (error) {
+        console.error('[Mind Vault] Insert error:', error);
+        showToast(error.message || 'Save failed.', true);
+        btnSubmit.disabled    = false;
+        btnSubmit.textContent = 'Save';
+        return;
+      }
+
+      allCaptures.unshift(data);
+      renderAll();
+      closeModal();
+      showToast('Saved to Mind Vault.');
     }
-
-    allCaptures.unshift(data);
-    renderAll();
-    closeModal();
-    showToast('Saved to Mind Vault.');
   }
 
   // ─── LISTENERS ─────────────────────────────────────────────────────
@@ -1296,11 +1390,51 @@
     // File upload
     document.getElementById('file-upload').addEventListener('change', handleFileUpload);
 
-    // Open URL on card click
+    // Card interactions
     grid.addEventListener('click', e => {
-      const card = e.target.closest('.card[data-url]');
-      if (card) window.open(card.dataset.url, '_blank', 'noopener');
+      const menuBtn   = e.target.closest('[data-action="menu"]');
+      const editBtn   = e.target.closest('[data-action="edit"]');
+      const deleteBtn = e.target.closest('[data-action="delete"]');
+
+      if (menuBtn) {
+        e.stopPropagation();
+        const dd = menuBtn.nextElementSibling;
+        const wasOpen = dd.classList.contains('open');
+        closeAllDropdowns();
+        if (!wasOpen) dd.classList.add('open');
+        return;
+      }
+
+      if (editBtn) {
+        e.stopPropagation();
+        closeAllDropdowns();
+        const card = e.target.closest('.card');
+        openModal({
+          id:       card.dataset.id,
+          title:    card.dataset.title,
+          url:      card.dataset.url,
+          notes:    card.dataset.notes,
+          category: card.dataset.category,
+        });
+        return;
+      }
+
+      if (deleteBtn) {
+        e.stopPropagation();
+        closeAllDropdowns();
+        const card = e.target.closest('.card');
+        deleteCapture(card.dataset.id);
+        return;
+      }
+
+      // Open URL (only if click not inside menu area)
+      const card = e.target.closest('.card');
+      if (card && card.dataset.url && !e.target.closest('.card-menu-wrap')) {
+        window.open(card.dataset.url, '_blank', 'noopener');
+      }
     });
+
+    document.addEventListener('click', closeAllDropdowns);
 
     // Filter tabs
     document.querySelectorAll('.filter').forEach(btn => {
@@ -1323,12 +1457,39 @@
     toastTimer = setTimeout(() => toast.classList.remove('show'), 3200);
   }
 
+  // ─── DELETE ────────────────────────────────────────────────────────
+  async function deleteCapture(id) {
+    const { error } = await db.from('captures').delete().eq('id', id);
+    if (error) {
+      showToast(error.message || 'Delete failed.', true);
+      return;
+    }
+    allCaptures = allCaptures.filter(c => String(c.id) !== String(id));
+    renderAll();
+    showToast('Deleted.');
+  }
+
+  // ─── DROPDOWNS ─────────────────────────────────────────────────────
+  function closeAllDropdowns() {
+    document.querySelectorAll('.card-dropdown.open')
+      .forEach(d => d.classList.remove('open'));
+  }
+
   // ─── UTILS ─────────────────────────────────────────────────────────
   function esc(str) {
     if (!str) return '';
     const d = document.createElement('div');
     d.textContent = str;
     return d.innerHTML;
+  }
+
+  function escAttr(str) {
+    if (!str) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/"/g, '&quot;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
   }
 </script>
 </body>
