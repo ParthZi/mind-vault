@@ -262,6 +262,8 @@
       background: var(--white);
       cursor: pointer;
       transition: box-shadow 0.2s, transform 0.2s, border-color 0.2s;
+      height: 240px;
+      overflow: hidden;
     }
 
     .card:hover {
@@ -352,6 +354,10 @@
       line-height: 1.45;
       letter-spacing: -0.015em;
       margin-bottom: 10px;
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
     }
 
     .card-summary {
@@ -360,6 +366,10 @@
       line-height: 1.65;
       flex: 1;
       margin-bottom: 18px;
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
     }
 
     .card-ai {
@@ -541,124 +551,126 @@
 
     .modal-close:hover { background: var(--border); color: var(--ink); }
 
-    /* ─── CATEGORY TABS ───────────────────────────────────────── */
+    /* ─── CAPTURE MODAL ───────────────────────────────────────── */
 
-    .cat-tabs {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      margin-bottom: 22px;
-    }
+    .capture-modal { max-width: 520px; }
 
-    .cat-tab {
+    .file-input-hidden { display: none; }
+
+    /* URL Preview Card */
+    .url-preview-wrap { display: none; margin-bottom: 14px; }
+    .url-preview-wrap.visible { display: block; animation: slideDown 0.18s ease; }
+
+    .url-card {
       display: flex;
-      flex-direction: column;
       align-items: center;
-      gap: 5px;
-      padding: 10px 6px;
-      border: 1.5px solid var(--border);
+      gap: 12px;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
       border-radius: 10px;
-      background: var(--white);
-      cursor: pointer;
-      transition: border-color 0.15s, background 0.15s;
-      font-family: inherit;
-    }
-
-    .cat-tab:hover:not(.selected) {
-      border-color: #d1d5db;
       background: var(--surface);
+      position: relative;
     }
-
-    .cat-tab.selected {
-      border-color: var(--indigo);
-      background: var(--indigo-light);
+    .url-card-thumb {
+      width: 48px;
+      height: 48px;
+      border-radius: 6px;
+      object-fit: cover;
+      flex-shrink: 0;
+      display: none;
     }
-
-    .cat-tab-icon {
-      font-size: 18px;
-      line-height: 1;
-    }
-
-    .cat-tab-label {
-      font-size: 10.5px;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      color: var(--muted);
-      text-align: center;
-    }
-
-    .cat-tab.selected .cat-tab-label { color: var(--indigo); }
-
-    /* ─── FORM ────────────────────────────────────────────────── */
-
-    .form-group { margin-bottom: 16px; }
-
-    .form-label {
-      display: block;
-      font-size: 11.5px;
-      font-weight: 600;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 7px;
-    }
-
-    .form-label span {
-      font-size: 10px;
-      font-weight: 400;
-      color: var(--subtle);
-      text-transform: none;
-      letter-spacing: 0;
-      margin-left: 4px;
-    }
-
-    .form-input,
-    .form-textarea {
+    .url-card-thumb.loaded { display: block; }
+    .url-card-body { flex: 1; min-width: 0; }
+    .url-card-title {
       width: 100%;
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 10px 14px;
+      border: none;
+      background: none;
       font-family: inherit;
-      font-size: 14px;
+      font-size: 13.5px;
+      font-weight: 600;
       color: var(--ink);
-      background: var(--white);
       outline: none;
-      transition: border-color 0.15s, box-shadow 0.15s;
+      padding: 0;
+      margin-bottom: 3px;
     }
-
-    .form-input::placeholder,
-    .form-textarea::placeholder { color: #c4c9d4; }
-
-    .form-input:focus,
-    .form-textarea:focus {
-      border-color: var(--indigo);
-      box-shadow: 0 0 0 3px var(--indigo-light);
-    }
-
-    .form-textarea {
-      resize: vertical;
-      min-height: 88px;
-      line-height: 1.6;
-    }
-
-    .form-group.hidden { display: none; }
-
-    /* ─── NOTE TOOLS ──────────────────────────────────────────── */
-
-    .note-tools {
+    .url-card-title::placeholder { color: #c4c9d4; }
+    .url-card-domain { font-size: 11.5px; color: var(--subtle); }
+    .url-card-remove {
+      position: absolute;
+      top: 8px; right: 8px;
+      background: none;
+      border: none;
+      color: #d1d5db;
+      cursor: pointer;
+      padding: 3px;
+      border-radius: 4px;
       display: flex;
-      gap: 8px;
-      margin-top: 8px;
-    }
-
-    .note-tool-btn {
-      display: inline-flex;
       align-items: center;
-      gap: 5px;
-      padding: 7px 12px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: var(--white);
+      transition: color 0.15s;
+    }
+    .url-card-remove:hover { color: var(--ink); }
+
+    /* Title field — text mode */
+    .title-wrap { display: none; margin-bottom: 10px; }
+    .title-wrap.visible { display: block; animation: slideDown 0.18s ease; }
+    .capture-title-input {
+      width: 100%;
+      border: none;
+      border-bottom: 1.5px solid var(--border);
+      padding: 4px 0 8px;
+      font-family: inherit;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+      outline: none;
+      background: none;
+      transition: border-color 0.15s;
+    }
+    .capture-title-input:focus { border-bottom-color: var(--indigo); }
+    .capture-title-input::placeholder { color: #d1d5db; font-weight: 400; }
+
+    /* Main textarea */
+    .textarea-wrap { margin-bottom: 12px; }
+    .capture-textarea {
+      width: 100%;
+      border: none;
+      outline: none;
+      font-family: inherit;
+      font-size: 15px;
+      color: var(--ink);
+      line-height: 1.7;
+      resize: none;
+      background: none;
+      min-height: 96px;
+      transition: min-height 0.2s ease;
+    }
+    .capture-textarea.expanded { min-height: 140px; }
+    .capture-textarea::placeholder { color: #c4c9d4; }
+    .capture-helper {
+      font-size: 12px;
+      color: var(--subtle);
+      margin-top: 4px;
+      transition: opacity 0.2s;
+    }
+    .capture-helper.hidden { opacity: 0; pointer-events: none; }
+
+    /* Smart category */
+    .smart-cat-wrap {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .smart-cat-wrap.visible { display: flex; animation: slideDown 0.18s ease; }
+    .smart-cat-label { font-size: 12px; color: var(--subtle); font-weight: 500; white-space: nowrap; }
+    .smart-cat-options { display: flex; gap: 5px; }
+    .smart-cat-btn {
+      padding: 3px 11px;
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      background: none;
       font-family: inherit;
       font-size: 12px;
       font-weight: 500;
@@ -666,54 +678,38 @@
       cursor: pointer;
       transition: border-color 0.15s, color 0.15s, background 0.15s;
     }
+    .smart-cat-btn:hover:not(.active) { border-color: #d1d5db; color: var(--ink); }
+    .smart-cat-btn.active { border-color: var(--indigo); color: var(--indigo); background: var(--indigo-light); }
 
-    .note-tool-btn:hover {
-      border-color: #d1d5db;
-      color: var(--ink);
-      background: var(--surface);
-    }
-
-    .note-tool-btn.recording {
-      border-color: #ef4444;
-      color: #ef4444;
-      background: #fff5f5;
-      animation: pulse-border 1.2s ease-in-out infinite;
-    }
-
-    @keyframes pulse-border {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.25); }
-      50%       { box-shadow: 0 0 0 4px rgba(239,68,68,0.1); }
-    }
-
-    .file-input-hidden { display: none; }
-
-    /* ─── FORM ACTIONS ────────────────────────────────────────── */
-
-    .form-actions {
+    /* Toolbar */
+    .capture-toolbar {
       display: flex;
-      gap: 10px;
-      margin-top: 24px;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
     }
-
-    .btn-cancel {
-      flex: 1;
-      padding: 10px;
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      background: var(--white);
+    .toolbar-tools { display: flex; gap: 2px; }
+    .toolbar-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 10px;
+      border: none;
+      border-radius: 7px;
+      background: none;
       font-family: inherit;
-      font-size: 13.5px;
+      font-size: 12.5px;
       font-weight: 500;
       color: var(--muted);
       cursor: pointer;
       transition: background 0.15s, color 0.15s;
     }
+    .toolbar-btn:hover { background: var(--surface); color: var(--ink); }
+    .toolbar-btn.recording { color: #ef4444; background: #fff5f5; animation: pulse-border 1.2s ease-in-out infinite; }
 
-    .btn-cancel:hover { background: var(--surface); color: var(--ink); }
-
-    .btn-submit {
-      flex: 2;
-      padding: 10px;
+    .btn-save {
+      padding: 9px 22px;
       border: none;
       border-radius: 9px;
       background: var(--indigo);
@@ -724,9 +720,17 @@
       cursor: pointer;
       transition: background 0.15s, opacity 0.15s;
     }
+    .btn-save:hover:not(:disabled) { background: var(--indigo-hover); }
+    .btn-save:disabled { opacity: 0.5; cursor: not-allowed; }
 
-    .btn-submit:hover:not(:disabled) { background: var(--indigo-hover); }
-    .btn-submit:disabled { opacity: 0.55; cursor: not-allowed; }
+    @keyframes pulse-border {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.25); }
+      50%       { box-shadow: 0 0 0 4px rgba(239,68,68,0.1); }
+    }
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
 
     /* ─── TOAST ───────────────────────────────────────────────── */
 
@@ -754,6 +758,125 @@
     }
 
     .toast.error { background: #dc2626; }
+
+    /* ─── DETAIL MODAL ────────────────────────────────────────── */
+
+    .detail-modal {
+      max-width: 560px;
+      max-height: calc(100vh - 80px);
+      overflow-y: auto;
+    }
+
+    .detail-header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .detail-header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .detail-date-badge {
+      font-size: 12px;
+      color: var(--subtle);
+      font-weight: 400;
+    }
+
+    .detail-title {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+      line-height: 1.35;
+      margin-bottom: 16px;
+    }
+
+    .detail-url-row {
+      margin-bottom: 20px;
+    }
+
+    .detail-url-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--indigo);
+      text-decoration: none;
+      padding: 6px 12px;
+      border: 1px solid var(--indigo-light);
+      border-radius: 7px;
+      background: var(--indigo-light);
+      transition: background 0.15s;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .detail-url-link:hover { background: rgba(79, 70, 229, 0.14); }
+
+    .detail-section { margin-bottom: 20px; }
+
+    .detail-section-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--subtle);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .detail-notes {
+      font-size: 14px;
+      color: var(--ink);
+      line-height: 1.75;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .detail-ai-section {
+      background: var(--indigo-light);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .detail-ai-label { color: var(--indigo); }
+
+    .detail-ai-content {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.65;
+      font-style: italic;
+    }
+
+    .detail-edit-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 14px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--white);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+
+    .detail-edit-btn:hover {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: #d1d5db;
+    }
 
     /* ─── RESPONSIVE ──────────────────────────────────────────── */
 
@@ -869,9 +992,10 @@
 
 <!-- ─── MODAL ────────────────────────────────────────────────────── -->
 <div class="modal-overlay" id="modal-overlay">
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal capture-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+
     <div class="modal-header">
-      <span class="modal-title" id="modal-title">Capture</span>
+      <span class="modal-title" id="modal-title">Capture anything</span>
       <button class="modal-close" id="btn-modal-close" aria-label="Close">
         <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
           <path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
@@ -879,87 +1003,116 @@
       </button>
     </div>
 
-    <!-- Category picker -->
-    <div class="cat-tabs" id="cat-tabs">
-      <button type="button" class="cat-tab selected" data-cat="Article">
-        <span class="cat-tab-icon">📰</span>
-        <span class="cat-tab-label">Article</span>
-      </button>
-      <button type="button" class="cat-tab" data-cat="Social Post">
-        <span class="cat-tab-icon">📱</span>
-        <span class="cat-tab-label">Social Post</span>
-      </button>
-      <button type="button" class="cat-tab" data-cat="Note">
-        <span class="cat-tab-icon">📝</span>
-        <span class="cat-tab-label">Note</span>
-      </button>
-      <button type="button" class="cat-tab" data-cat="Idea">
-        <span class="cat-tab-icon">💡</span>
-        <span class="cat-tab-label">Idea</span>
-      </button>
+    <!-- URL preview card -->
+    <div class="url-preview-wrap" id="url-preview-wrap">
+      <div class="url-card">
+        <img class="url-card-thumb" id="url-card-thumb" alt="" />
+        <div class="url-card-body">
+          <input class="url-card-title" id="url-card-title" placeholder="Fetching title…" autocomplete="off" />
+          <span class="url-card-domain" id="url-card-domain"></span>
+        </div>
+        <button class="url-card-remove" id="url-card-remove" aria-label="Remove URL">
+          <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+            <path d="M1 1l8 8M9 1L1 9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
     </div>
 
-    <form id="capture-form" novalidate>
+    <!-- Title field (text mode) -->
+    <div class="title-wrap" id="title-wrap">
+      <input class="capture-title-input" id="capture-title-input"
+        placeholder="Give it a title…" autocomplete="off" />
+    </div>
 
-      <!-- Title -->
-      <div class="form-group">
-        <label class="form-label" for="field-title">Title <span>required</span></label>
-        <input
-          id="field-title"
-          class="form-input"
-          type="text"
-          placeholder="Give it a name…"
-          autocomplete="off"
-          required
-        />
+    <!-- Main textarea -->
+    <div class="textarea-wrap">
+      <textarea
+        class="capture-textarea"
+        id="capture-textarea"
+        placeholder="Paste a link or start writing…"
+        rows="4"
+      ></textarea>
+      <p class="capture-helper" id="capture-helper">Links auto-fetch details. Notes stay private.</p>
+    </div>
+
+    <!-- Smart category -->
+    <div class="smart-cat-wrap" id="smart-cat-wrap">
+      <span class="smart-cat-label" id="smart-cat-label"></span>
+      <div class="smart-cat-options" id="smart-cat-options"></div>
+    </div>
+
+    <!-- Hidden file input -->
+    <input type="file" id="file-upload" class="file-input-hidden" accept=".txt,.md" />
+
+    <!-- Toolbar -->
+    <div class="capture-toolbar">
+      <div class="toolbar-tools">
+        <button type="button" class="toolbar-btn" id="btn-voice">
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
+            <rect x="4.5" y="1" width="4" height="7" rx="2" stroke="currentColor" stroke-width="1.2"/>
+            <path d="M2 7c0 2.5 2 4.5 4.5 4.5S11 9.5 11 7" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+            <line x1="6.5" y1="11.5" x2="6.5" y2="13" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+          </svg>
+          Voice
+        </button>
+        <label class="toolbar-btn" for="file-upload" style="cursor:pointer">
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
+            <path d="M2.5 11h8M6.5 1.5v7M4 4l2.5-2.5L9 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Upload
+        </label>
       </div>
+      <button type="button" class="btn-save" id="btn-submit">Save</button>
+    </div>
 
-      <!-- URL (Article / Social Post only) -->
-      <div class="form-group" id="group-url">
-        <label class="form-label" for="field-url">URL <span id="url-hint">required</span></label>
-        <input
-          id="field-url"
-          class="form-input"
-          type="url"
-          placeholder="https://…"
-          autocomplete="off"
-        />
+  </div>
+</div>
+
+<!-- ─── DETAIL MODAL ─────────────────────────────────────────────── -->
+<div class="modal-overlay" id="detail-overlay">
+  <div class="modal detail-modal" role="dialog" aria-modal="true" aria-labelledby="detail-title-el">
+    <div class="modal-header">
+      <div class="detail-header-left">
+        <span class="tag" id="detail-tag"></span>
+        <span class="detail-date-badge" id="detail-date-badge"></span>
       </div>
-
-      <!-- Notes -->
-      <div class="form-group">
-        <label class="form-label" for="field-notes">Notes <span>optional</span></label>
-        <textarea
-          id="field-notes"
-          class="form-textarea"
-          placeholder="What stood out? Why does this matter?"
-        ></textarea>
-
-        <!-- Voice + file tools (Note only) -->
-        <div class="note-tools" id="note-tools" style="display:none">
-          <button type="button" class="note-tool-btn" id="btn-voice">
-            <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-              <rect x="4" y="1" width="4" height="6" rx="2" stroke="currentColor" stroke-width="1.1"/>
-              <path d="M2 6c0 2.2 1.8 4 4 4s4-1.8 4-4" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/>
-              <line x1="6" y1="10" x2="6" y2="11.5" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/>
-            </svg>
-            Record voice
-          </button>
-          <label class="note-tool-btn" for="file-upload">
-            <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-              <path d="M2 10h8M6 1v7M3.5 3.5L6 1l2.5 2.5" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-            Upload file
-            <input type="file" id="file-upload" class="file-input-hidden" accept=".txt,.md"/>
-          </label>
-        </div>
+      <div class="detail-header-right">
+        <button class="detail-edit-btn" id="detail-edit-btn">Edit</button>
+        <button class="modal-close" id="btn-detail-close" aria-label="Close">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+            <path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </button>
       </div>
+    </div>
 
-      <div class="form-actions">
-        <button type="button" class="btn-cancel" id="btn-cancel">Cancel</button>
-        <button type="submit" class="btn-submit" id="btn-submit">Save</button>
+    <h2 class="detail-title" id="detail-title-el"></h2>
+
+    <div class="detail-url-row" id="detail-url-row">
+      <a class="detail-url-link" id="detail-url-link" target="_blank" rel="noopener noreferrer">
+        <svg width="11" height="11" viewBox="0 0 11 11" fill="none">
+          <path d="M2 9L9 2M9 2H4.5M9 2V6.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Visit source
+      </a>
+    </div>
+
+    <div class="detail-section" id="detail-notes-section">
+      <div class="detail-section-label">Notes</div>
+      <div class="detail-notes" id="detail-notes"></div>
+    </div>
+
+    <div class="detail-ai-section">
+      <div class="detail-section-label detail-ai-label">
+        <svg class="ai-spark" viewBox="0 0 13 13" fill="none">
+          <path d="M6.5 1.5 L7.5 5.5 L11.5 6.5 L7.5 7.5 L6.5 11.5 L5.5 7.5 L1.5 6.5 L5.5 5.5 Z"
+            stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/>
+        </svg>
+        AI Summary
       </div>
-    </form>
+      <div class="detail-ai-content" id="detail-ai-content">Coming soon — Claude will summarize this capture.</div>
+    </div>
   </div>
 </div>
 
@@ -976,34 +1129,36 @@
   const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
   // ─── STATE ─────────────────────────────────────────────────────────
-  let allCaptures  = [];
-  let activeFilter = 'All';
-  let activeCategory = 'Article';
-  let editingId    = null;
-  let recognition  = null;
-  let isRecording  = false;
+  let allCaptures    = [];
+  let activeFilter   = 'All';
+  let editingId      = null;
+  let viewingCapture = null;
+  let captureMode    = 'idle';   // 'idle' | 'url' | 'text'
+  let captureUrl     = null;
+  let captureCategory = null;
+  let captureThumbnail = null;
+  let fetchController = null;
+  let recognition    = null;
+  let isRecording    = false;
 
   // ─── DOM REFS ──────────────────────────────────────────────────────
-  const grid       = document.getElementById('card-grid');
-  const emptyEl    = document.getElementById('empty-state');
-  const countEl    = document.getElementById('item-count');
-  const statTotal  = document.getElementById('stat-total');
-  const statTopics = document.getElementById('stat-topics');
-  const statWeek   = document.getElementById('stat-week');
-  const overlay    = document.getElementById('modal-overlay');
-  const form       = document.getElementById('capture-form');
-  const btnSubmit  = document.getElementById('btn-submit');
-  const toast      = document.getElementById('toast');
-  const groupUrl   = document.getElementById('group-url');
-  const noteTools  = document.getElementById('note-tools');
-  const btnVoice   = document.getElementById('btn-voice');
-  const notesEl    = document.getElementById('field-notes');
+  const grid          = document.getElementById('card-grid');
+  const emptyEl       = document.getElementById('empty-state');
+  const countEl       = document.getElementById('item-count');
+  const statTotal     = document.getElementById('stat-total');
+  const statTopics    = document.getElementById('stat-topics');
+  const statWeek      = document.getElementById('stat-week');
+  const overlay       = document.getElementById('modal-overlay');
+  const detailOverlay = document.getElementById('detail-overlay');
+  const btnSubmit     = document.getElementById('btn-submit');
+  const btnVoice      = document.getElementById('btn-voice');
+  const captureTA     = document.getElementById('capture-textarea');
+  const toast         = document.getElementById('toast');
 
   // ─── INIT ──────────────────────────────────────────────────────────
   document.addEventListener('DOMContentLoaded', () => {
     loadCaptures();
     bindListeners();
-    updateModalForCategory('Article');
   });
 
   // ─── DATA ──────────────────────────────────────────────────────────
@@ -1152,68 +1307,202 @@
   // ─── MODAL ─────────────────────────────────────────────────────────
   function openModal(cardData = null) {
     editingId = cardData ? cardData.id : null;
-    const titleEl = document.getElementById('modal-title');
+    document.getElementById('modal-title').textContent = cardData ? 'Edit capture' : 'Capture anything';
+    resetCaptureModal();
 
     if (cardData) {
-      titleEl.textContent = 'Edit';
+      if (cardData.url) {
+        captureUrl = cardData.url; captureMode = 'url';
+        captureCategory = cardData.category || 'Article';
+        captureTA.value = cardData.notes || '';
+        captureTA.placeholder = 'Add your thoughts… (optional)';
+        captureTA.classList.add('expanded');
+        document.getElementById('capture-helper').classList.add('hidden');
+        document.getElementById('url-card-title').value = cardData.title || '';
+        try { document.getElementById('url-card-domain').textContent = new URL(cardData.url).hostname.replace('www.', ''); } catch {}
+        document.getElementById('url-preview-wrap').classList.add('visible');
+        showSmartCategory();
+      } else {
+        captureMode = 'text'; captureCategory = cardData.category || 'Note';
+        document.getElementById('capture-title-input').value = cardData.title || '';
+        captureTA.value = cardData.notes || '';
+        captureTA.classList.add('expanded');
+        document.getElementById('capture-helper').classList.add('hidden');
+        document.getElementById('title-wrap').classList.add('visible');
+        showSmartCategory();
+      }
       btnSubmit.textContent = 'Update';
-      setActiveCategory(cardData.category);
-      document.getElementById('field-title').value = cardData.title || '';
-      document.getElementById('field-url').value   = cardData.url   || '';
-      notesEl.value = cardData.notes || '';
-    } else {
-      titleEl.textContent = 'Capture';
-      btnSubmit.textContent = 'Save';
-      setActiveCategory('Article');
     }
 
     overlay.classList.add('open');
-    document.getElementById('field-title').focus();
+    captureTA.focus();
     document.body.style.overflow = 'hidden';
   }
 
   function closeModal() {
     overlay.classList.remove('open');
     stopRecording();
-    form.reset();
-    editingId             = null;
-    btnSubmit.disabled    = false;
-    btnSubmit.textContent = 'Save';
+    resetCaptureModal();
+    editingId = null;
     document.body.style.overflow = '';
-    setActiveCategory('Article');
   }
 
-  // ─── CATEGORY SWITCHING ─────────────────────────────────────────────
-  function setActiveCategory(cat) {
-    activeCategory = cat;
-    document.querySelectorAll('.cat-tab').forEach(t => {
-      t.classList.toggle('selected', t.dataset.cat === cat);
+  function resetCaptureModal() {
+    captureMode = 'idle'; captureUrl = null; captureCategory = null; captureThumbnail = null;
+    captureTA.value = ''; captureTA.placeholder = 'Paste a link or start writing…';
+    captureTA.classList.remove('expanded'); captureTA.style.height = 'auto';
+    document.getElementById('capture-helper').classList.remove('hidden');
+    document.getElementById('url-preview-wrap').classList.remove('visible');
+    document.getElementById('url-card-title').value = '';
+    document.getElementById('url-card-domain').textContent = '';
+    const th = document.getElementById('url-card-thumb'); th.src = ''; th.classList.remove('loaded');
+    document.getElementById('title-wrap').classList.remove('visible');
+    document.getElementById('capture-title-input').value = '';
+    document.getElementById('smart-cat-wrap').classList.remove('visible');
+    document.getElementById('smart-cat-options').innerHTML = '';
+    btnSubmit.disabled = false; btnSubmit.textContent = 'Save';
+  }
+
+  // ─── ADAPTIVE INPUT ─────────────────────────────────────────────────
+  function handleCaptureInput() {
+    const trimmed = captureTA.value.trim();
+    captureTA.style.height = 'auto';
+    captureTA.style.height = captureTA.scrollHeight + 'px';
+    if (!trimmed) { if (captureMode !== 'idle') switchMode('idle'); return; }
+    if (/^https?:\/\/\S+$/.test(trimmed) && captureMode !== 'url') { captureUrl = trimmed; switchMode('url'); return; }
+    if (captureMode === 'idle') switchMode('text');
+  }
+
+  function switchMode(mode) {
+    captureMode = mode;
+    if (mode === 'idle') {
+      document.getElementById('url-preview-wrap').classList.remove('visible');
+      document.getElementById('title-wrap').classList.remove('visible');
+      document.getElementById('smart-cat-wrap').classList.remove('visible');
+      captureTA.classList.remove('expanded');
+      captureTA.placeholder = 'Paste a link or start writing…';
+      document.getElementById('capture-helper').classList.remove('hidden');
+      captureUrl = null; captureCategory = null; return;
+    }
+    if (mode === 'url') {
+      document.getElementById('title-wrap').classList.remove('visible');
+      captureTA.value = ''; captureTA.placeholder = 'Add your thoughts… (optional)';
+      captureTA.classList.add('expanded');
+      document.getElementById('capture-helper').classList.add('hidden');
+      document.getElementById('url-card-title').value = '';
+      document.getElementById('url-card-title').placeholder = 'Fetching title…';
+      try { document.getElementById('url-card-domain').textContent = new URL(captureUrl).hostname.replace('www.', ''); } catch {}
+      document.getElementById('url-card-thumb').classList.remove('loaded');
+      document.getElementById('url-preview-wrap').classList.add('visible');
+      captureCategory = detectCategoryFromUrl(captureUrl);
+      showSmartCategory(); fetchUrlMetadata(captureUrl); return;
+    }
+    if (mode === 'text') {
+      document.getElementById('url-preview-wrap').classList.remove('visible');
+      document.getElementById('title-wrap').classList.add('visible');
+      captureTA.classList.add('expanded');
+      document.getElementById('capture-helper').classList.add('hidden');
+      if (!captureCategory) captureCategory = 'Note';
+      showSmartCategory();
+    }
+  }
+
+  function detectCategoryFromUrl(url) {
+    try {
+      const h = new URL(url).hostname.toLowerCase();
+      if (h.includes('twitter') || h.includes('x.com') || h.includes('instagram') ||
+          h.includes('linkedin') || h.includes('facebook') || h.includes('threads')) return 'Social Post';
+    } catch {}
+    return 'Article';
+  }
+
+  function showSmartCategory() {
+    const cats = captureMode === 'url' ? ['Article', 'Social Post'] : ['Note', 'Idea'];
+    if (!captureCategory) captureCategory = cats[0];
+    const labelMap = { 'Article': 'Looks like an Article', 'Social Post': 'Looks like a Social Post', 'Note': 'Saving as a Note', 'Idea': 'Saving as an Idea' };
+    document.getElementById('smart-cat-label').textContent = labelMap[captureCategory] || '';
+    const opts = document.getElementById('smart-cat-options');
+    opts.innerHTML = cats.map(cat =>
+      `<button class="smart-cat-btn${cat === captureCategory ? ' active' : ''}" data-cat="${cat}">${cat}</button>`
+    ).join('');
+    opts.querySelectorAll('.smart-cat-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        captureCategory = btn.dataset.cat;
+        opts.querySelectorAll('.smart-cat-btn').forEach(b => b.classList.toggle('active', b === btn));
+        document.getElementById('smart-cat-label').textContent = labelMap[captureCategory] || '';
+      });
     });
-    updateModalForCategory(cat);
+    document.getElementById('smart-cat-wrap').classList.add('visible');
   }
 
-  function updateModalForCategory(cat) {
-    const needsUrl = cat === 'Article' || cat === 'Social Post';
-    groupUrl.classList.toggle('hidden', !needsUrl);
-    noteTools.style.display = cat === 'Note' ? 'flex' : 'none';
+  async function fetchUrlMetadata(url) {
+    if (fetchController) fetchController.abort();
+    fetchController = new AbortController();
+    try {
+      const res  = await fetch(`https://jsonlink.io/api/extract?url=${encodeURIComponent(url)}`, { signal: fetchController.signal });
+      const data = await res.json();
+      const ti   = document.getElementById('url-card-title');
+      if (data.title) { ti.value = data.title; ti.placeholder = 'Title'; } else { ti.placeholder = 'Add a title…'; }
+      if (data.images && data.images[0]) {
+        captureThumbnail = data.images[0];
+        const thumb = document.getElementById('url-card-thumb');
+        thumb.src = captureThumbnail;
+        thumb.onload = () => thumb.classList.add('loaded');
+      }
+    } catch (err) {
+      if (err.name !== 'AbortError') document.getElementById('url-card-title').placeholder = 'Add a title…';
+    }
+  }
 
-    // Update placeholder
-    const titleEl = document.getElementById('field-title');
-    const placeholders = {
-      'Article':     'Article title…',
-      'Social Post': 'What was the post about?',
-      'Note':        'Talk, session, or meeting title…',
-      'Idea':        "What's the idea?",
-    };
-    titleEl.placeholder = placeholders[cat] || 'Give it a name…';
+  function detectSourceStr(url) {
+    if (!url) return 'note';
+    const u = url.toLowerCase();
+    if (u.includes('linkedin.com'))  return 'linkedin';
+    if (u.includes('instagram.com')) return 'instagram';
+    if (u.includes('twitter.com') || u.includes('x.com')) return 'twitter';
+    if (u.includes('youtube.com') || u.includes('youtu.be')) return 'youtube';
+    return 'web';
+  }
 
-    const notesPlaceholders = {
-      'Article':     'Key takeaways or why this matters…',
-      'Social Post': 'What resonated with you?',
-      'Note':        'Your notes, takeaways, or paste transcribed text here…',
-      'Idea':        'Describe the idea…',
-    };
-    notesEl.placeholder = notesPlaceholders[cat] || 'Notes…';
+  // ─── DETAIL VIEW ───────────────────────────────────────────────────
+  function openDetailModal(capture) {
+    viewingCapture = capture;
+
+    const tagEl = document.getElementById('detail-tag');
+    tagEl.textContent = capture.category;
+    tagEl.className = `tag ${TAG_CLASS[capture.category] || 'tag-idea'}`;
+
+    document.getElementById('detail-date-badge').textContent =
+      new Date(capture.created_at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+
+    document.getElementById('detail-title-el').textContent = capture.title || '';
+
+    const urlRow  = document.getElementById('detail-url-row');
+    const urlLink = document.getElementById('detail-url-link');
+    if (capture.url) {
+      urlLink.href = capture.url;
+      urlRow.style.display = 'block';
+    } else {
+      urlRow.style.display = 'none';
+    }
+
+    const notesSection = document.getElementById('detail-notes-section');
+    const notesEl      = document.getElementById('detail-notes');
+    if (capture.notes) {
+      notesEl.textContent = capture.notes;
+      notesSection.style.display = 'block';
+    } else {
+      notesSection.style.display = 'none';
+    }
+
+    detailOverlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeDetailModal() {
+    detailOverlay.classList.remove('open');
+    viewingCapture = null;
+    document.body.style.overflow = '';
   }
 
   // ─── VOICE RECORDING ───────────────────────────────────────────────
@@ -1241,8 +1530,9 @@
       const transcript = Array.from(e.results)
         .map(r => r[0].transcript)
         .join(' ');
-      const current = notesEl.value.trim();
-      notesEl.value = current ? current + ' ' + transcript : transcript;
+      const current = captureTA.value.trim();
+      captureTA.value = current ? current + ' ' + transcript : transcript;
+      if (captureMode === 'idle') switchMode('text');
     };
 
     recognition.onerror = err => {
@@ -1259,10 +1549,10 @@
     isRecording = true;
     btnVoice.classList.add('recording');
     btnVoice.innerHTML = `
-      <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-        <rect x="2" y="2" width="8" height="8" rx="1.5" fill="currentColor"/>
+      <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
+        <rect x="3" y="3" width="7" height="7" rx="1.5" fill="currentColor"/>
       </svg>
-      Stop recording`;
+      Stop`;
   }
 
   function stopRecording() {
@@ -1274,12 +1564,12 @@
     isRecording = false;
     btnVoice.classList.remove('recording');
     btnVoice.innerHTML = `
-      <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-        <rect x="4" y="1" width="4" height="6" rx="2" stroke="currentColor" stroke-width="1.1"/>
-        <path d="M2 6c0 2.2 1.8 4 4 4s4-1.8 4-4" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/>
-        <line x1="6" y1="10" x2="6" y2="11.5" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/>
+      <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
+        <rect x="4.5" y="1" width="4" height="7" rx="2" stroke="currentColor" stroke-width="1.2"/>
+        <path d="M2 7c0 2.5 2 4.5 4.5 4.5S11 9.5 11 7" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+        <line x1="6.5" y1="11.5" x2="6.5" y2="13" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
       </svg>
-      Record voice`;
+      Voice`;
   }
 
   // ─── FILE UPLOAD ────────────────────────────────────────────────────
@@ -1290,33 +1580,43 @@
     const reader = new FileReader();
     reader.onload = ev => {
       const content = ev.target.result;
-      const current = notesEl.value.trim();
-      notesEl.value = current ? current + '\n\n' + content : content;
+      const current = captureTA.value.trim();
+      captureTA.value = current ? current + '\n\n' + content : content;
+      if (captureMode === 'idle') switchMode('text');
+      captureTA.style.height = 'auto';
+      captureTA.style.height = captureTA.scrollHeight + 'px';
       showToast(`Loaded "${file.name}"`);
     };
     reader.onerror = () => showToast('Could not read file.', true);
     reader.readAsText(file);
-    e.target.value = ''; // reset so same file can be re-uploaded
+    e.target.value = '';
   }
 
   // ─── SUBMIT ────────────────────────────────────────────────────────
-  async function handleSubmit(e) {
-    e.preventDefault();
+  async function handleSubmit() {
+    let title, url, notes, category, thumbnail_url, source_type;
 
-    const title    = document.getElementById('field-title').value.trim();
-    const url      = document.getElementById('field-url').value.trim()   || null;
-    const notes    = notesEl.value.trim() || null;
-    const category = activeCategory;
+    if (captureMode === 'url') {
+      url      = captureUrl;
+      title    = document.getElementById('url-card-title').value.trim();
+      notes    = captureTA.value.trim() || null;
+      category = captureCategory || 'Article';
+      thumbnail_url = captureThumbnail || null;
+      source_type   = detectSourceStr(url);
+      if (!title) { document.getElementById('url-card-title').focus(); showToast('Please add a title.', true); return; }
 
-    if (!title) {
-      document.getElementById('field-title').focus();
-      return;
-    }
+    } else if (captureMode === 'text') {
+      url      = null;
+      title    = document.getElementById('capture-title-input').value.trim();
+      notes    = captureTA.value.trim() || null;
+      category = captureCategory || 'Note';
+      thumbnail_url = null;
+      source_type   = 'note';
+      if (!title && notes) title = notes.split('\n')[0].slice(0, 100);
+      if (!title) { document.getElementById('capture-title-input').focus(); showToast('Please add a title.', true); return; }
 
-    const needsUrl = category === 'Article' || category === 'Social Post';
-    if (needsUrl && !url) {
-      document.getElementById('field-url').focus();
-      showToast('A URL is required for ' + category + 's.', true);
+    } else {
+      showToast('Paste a link or start writing first.', true);
       return;
     }
 
@@ -1324,65 +1624,67 @@
     btnSubmit.textContent = editingId ? 'Updating…' : 'Saving…';
     stopRecording();
 
-    if (editingId) {
-      const { data, error } = await db
-        .from('captures')
-        .update({ title, url, notes, category })
-        .eq('id', editingId)
-        .select()
-        .single();
+    const payload = { title, url, notes, category };
+    if (thumbnail_url) payload.thumbnail_url = thumbnail_url;
+    if (source_type)   payload.source_type   = source_type;
 
+    if (editingId) {
+      const { data, error } = await db.from('captures').update(payload).eq('id', editingId).select().single();
       if (error) {
         console.error('[Mind Vault] Update error:', error);
         showToast(error.message || 'Update failed.', true);
-        btnSubmit.disabled    = false;
-        btnSubmit.textContent = 'Update';
+        btnSubmit.disabled = false; btnSubmit.textContent = 'Update';
         return;
       }
-
       const idx = allCaptures.findIndex(c => c.id === editingId);
       if (idx !== -1) allCaptures[idx] = data;
-      renderAll();
-      closeModal();
-      showToast('Updated.');
+      renderAll(); closeModal(); showToast('Updated.');
     } else {
-      const { data, error } = await db
-        .from('captures')
-        .insert([{ title, url, notes, category }])
-        .select()
-        .single();
-
+      const { data, error } = await db.from('captures').insert([payload]).select().single();
       if (error) {
         console.error('[Mind Vault] Insert error:', error);
         showToast(error.message || 'Save failed.', true);
-        btnSubmit.disabled    = false;
-        btnSubmit.textContent = 'Save';
+        btnSubmit.disabled = false; btnSubmit.textContent = 'Save';
         return;
       }
-
-      allCaptures.unshift(data);
-      renderAll();
-      closeModal();
-      showToast('Saved to Mind Vault.');
+      allCaptures.unshift(data); renderAll(); closeModal(); showToast('Saved to Mind Vault.');
     }
   }
 
   // ─── LISTENERS ─────────────────────────────────────────────────────
   function bindListeners() {
-    document.getElementById('btn-add').addEventListener('click', openModal);
-    document.getElementById('btn-empty-add').addEventListener('click', openModal);
-    document.getElementById('btn-cancel').addEventListener('click', closeModal);
+    document.getElementById('btn-add').addEventListener('click', () => openModal());
+    document.getElementById('btn-empty-add').addEventListener('click', () => openModal());
     document.getElementById('btn-modal-close').addEventListener('click', closeModal);
 
     overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(); });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
-
-    form.addEventListener('submit', handleSubmit);
-
-    // Category tabs
-    document.querySelectorAll('.cat-tab').forEach(tab => {
-      tab.addEventListener('click', () => setActiveCategory(tab.dataset.cat));
+    detailOverlay.addEventListener('click', e => { if (e.target === detailOverlay) closeDetailModal(); });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        if (detailOverlay.classList.contains('open')) closeDetailModal();
+        else if (overlay.classList.contains('open')) closeModal();
+      }
     });
+
+    document.getElementById('btn-detail-close').addEventListener('click', closeDetailModal);
+    document.getElementById('detail-edit-btn').addEventListener('click', () => {
+      if (!viewingCapture) return;
+      closeDetailModal();
+      openModal(viewingCapture);
+    });
+
+    // Adaptive textarea
+    captureTA.addEventListener('input', handleCaptureInput);
+
+    // URL card remove
+    document.getElementById('url-card-remove').addEventListener('click', () => {
+      captureTA.value = '';
+      captureTA.style.height = 'auto';
+      switchMode('idle');
+    });
+
+    // Save
+    btnSubmit.addEventListener('click', handleSubmit);
 
     // Voice
     btnVoice.addEventListener('click', toggleRecording);
@@ -1404,21 +1706,14 @@
         if (!wasOpen) dd.classList.add('open');
         return;
       }
-
       if (editBtn) {
         e.stopPropagation();
         closeAllDropdowns();
         const card = e.target.closest('.card');
-        openModal({
-          id:       card.dataset.id,
-          title:    card.dataset.title,
-          url:      card.dataset.url,
-          notes:    card.dataset.notes,
-          category: card.dataset.category,
-        });
+        const capture = allCaptures.find(c => String(c.id) === String(card.dataset.id));
+        if (capture) openModal(capture);
         return;
       }
-
       if (deleteBtn) {
         e.stopPropagation();
         closeAllDropdowns();
@@ -1426,17 +1721,15 @@
         deleteCapture(card.dataset.id);
         return;
       }
-
-      // Open URL (only if click not inside menu area)
       const card = e.target.closest('.card');
-      if (card && card.dataset.url && !e.target.closest('.card-menu-wrap')) {
-        window.open(card.dataset.url, '_blank', 'noopener');
+      if (card && !e.target.closest('.card-menu-wrap')) {
+        const capture = allCaptures.find(c => String(c.id) === String(card.dataset.id));
+        if (capture) openDetailModal(capture);
       }
     });
 
     document.addEventListener('click', closeAllDropdowns);
 
-    // Filter tabs
     document.querySelectorAll('.filter').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.filter').forEach(b => b.classList.remove('active'));
